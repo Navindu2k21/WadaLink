@@ -265,3 +265,415 @@ function prependLog(actionText, subtext) {
   `;
   container.insertBefore(entry, container.firstChild);
 }
+
+// Table Filtering and Search for Provider Approvals Page
+function setupApprovalsTableFilters() {
+  const tableSearchInput = document.getElementById('table-search-input');
+  const categorySelect = document.getElementById('category-filter-select');
+  const citySelect = document.getElementById('city-filter-select');
+  const tableTabs = document.querySelectorAll('.table-tab-btn');
+  const tableRows = document.querySelectorAll('#approvals-table-body tr');
+
+  let activeTab = 'pending';
+
+  function applyFilters() {
+    const query = (tableSearchInput ? tableSearchInput.value : '').toLowerCase().trim();
+    const category = categorySelect ? categorySelect.value : 'all';
+    const city = citySelect ? citySelect.value : 'all';
+
+    let matchCount = 0;
+
+    tableRows.forEach(row => {
+      const status = row.getAttribute('data-status');
+      const rowCategory = row.getAttribute('data-category');
+      const rowCity = row.getAttribute('data-city');
+      const text = row.textContent.toLowerCase();
+
+      const matchesTab = (activeTab === 'all') || (status === activeTab);
+      const matchesCategory = (category === 'all') || (rowCategory === category);
+      const matchesCity = (city === 'all') || (rowCity === city);
+      const matchesQuery = (!query) || text.includes(query);
+
+      if (matchesTab && matchesCategory && matchesCity && matchesQuery) {
+        row.style.display = '';
+        matchCount++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    const summaryText = document.getElementById('table-showing-summary');
+    if (summaryText) {
+      summaryText.textContent = `Showing 1 to ${matchCount} of 50 registered providers`;
+    }
+  }
+
+  if (tableSearchInput) tableSearchInput.addEventListener('input', applyFilters);
+  if (categorySelect) categorySelect.addEventListener('change', applyFilters);
+  if (citySelect) citySelect.addEventListener('change', applyFilters);
+
+  tableTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tableTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.getAttribute('data-tab') || 'all';
+      applyFilters();
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupApprovalsTableFilters();
+});
+
+// Suspend Provider Action
+async function suspendProvider(providerId, providerName) {
+  if (!confirm(`Are you sure you want to suspend provider account for ${providerName}?`)) return;
+
+  try {
+    const response = await fetch(`../api/actions.php?action=suspend_provider&id=${providerId}`, {
+      method: 'POST'
+    });
+    const result = await response.json();
+
+    if (result.success) {
+      showToast(`Provider account for "${providerName}" has been suspended.`, 'error');
+      const row = document.getElementById(`provider-row-${providerId}`);
+      if (row) {
+        const statusCell = row.querySelector('.table-status-pill');
+        if (statusCell) {
+          statusCell.className = 'table-status-pill pending';
+          statusCell.innerHTML = '<span class="status-indicator-dot" style="background:#DC2626;"></span> Suspended';
+        }
+      }
+    }
+  } catch (err) {
+    showToast('Failed to contact admin API', 'error');
+  }
+}
+
+// Modal for Provider Full Credentials Inspection
+function viewProviderModal(name, nic, trade, exp, phone, city, status) {
+  const modal = document.getElementById('provider-detail-modal');
+  if (!modal) return;
+
+  document.getElementById('modal-provider-name').textContent = name;
+  document.getElementById('modal-provider-nic').textContent = nic;
+  document.getElementById('modal-provider-trade').textContent = trade;
+  document.getElementById('modal-provider-exp').textContent = exp;
+  document.getElementById('modal-provider-phone').textContent = phone;
+  document.getElementById('modal-provider-city').textContent = city;
+  document.getElementById('modal-provider-status').textContent = status;
+
+  modal.classList.add('active');
+}
+
+// Equipment Rental Moderation Filter Setup
+function setupEquipmentFilters() {
+  const searchInput = document.getElementById('equipment-search-input');
+  const toolSelect = document.getElementById('equipment-tool-select');
+  const districtSelect = document.getElementById('equipment-district-select');
+  const cards = document.querySelectorAll('.equipment-card');
+
+  function applyEquipmentFilters() {
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const tool = toolSelect ? toolSelect.value : 'all';
+    const district = districtSelect ? districtSelect.value : 'all';
+
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute('data-cat') || '';
+      const cardDistrict = card.getAttribute('data-district') || '';
+      const text = card.textContent.toLowerCase();
+
+      const matchesTool = (tool === 'all') || (cardCategory === tool);
+      const matchesDistrict = (district === 'all') || (cardDistrict === district);
+      const matchesQuery = (!query) || text.includes(query);
+
+      if (matchesTool && matchesDistrict && matchesQuery) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  if (searchInput) searchInput.addEventListener('input', applyEquipmentFilters);
+  if (toolSelect) toolSelect.addEventListener('change', applyEquipmentFilters);
+  if (districtSelect) districtSelect.addEventListener('change', applyEquipmentFilters);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupEquipmentFilters();
+});
+
+// Equipment Actions
+function approveEquipmentListing(eqId, title) {
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    showToast(`Equipment "${title}" (#${eqId}) approved for peer rental.`, 'success');
+    const approveBtn = card.querySelector('.btn-eq-approve');
+    if (approveBtn) {
+      approveBtn.textContent = '✓ Approved';
+      approveBtn.style.background = '#F1F5F9';
+      approveBtn.style.color = '#475569';
+      approveBtn.disabled = true;
+    }
+    prependLog(`Admin approved rental equipment #${eqId}`, title);
+  }
+}
+
+function removeEquipmentListing(eqId, title) {
+  if (!confirm(`Are you sure you want to remove equipment #${eqId} (${title}) from catalog?`)) return;
+
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    card.style.transition = 'all 0.35s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.96)';
+    setTimeout(() => card.remove(), 350);
+    showToast(`Equipment #${eqId} removed from fleet catalog.`, 'error');
+    prependLog(`Admin removed rental equipment #${eqId}`, `Equipment: ${title}`);
+  }
+}
+
+function dismissEquipmentFlag(eqId, title) {
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    const alertBox = card.querySelector('.equipment-flag-alert');
+    if (alertBox) alertBox.remove();
+    card.classList.remove('flagged');
+    const actionsRow = card.querySelector('.equipment-actions-row');
+    if (actionsRow) {
+      actionsRow.innerHTML = `
+        <div class="equipment-actions-left">
+          <button type="button" class="btn-eq-approve" onclick="approveEquipmentListing('${eqId}', '${title}')"><span>&check;</span> Approve Listing</button>
+        </div>
+        <button type="button" class="btn-eq-remove-link" onclick="removeEquipmentListing('${eqId}', '${title}')">Remove Listing</button>
+      `;
+    }
+    showToast(`Flag dismissed for #${eqId}. Listing cleared for approval.`, 'success');
+    prependLog(`Admin dismissed flag on equipment #${eqId}`, title);
+  }
+}
+
+function refreshEquipmentQueue() {
+  const btn = document.getElementById('btn-refresh-eq');
+  if (btn) {
+    btn.innerHTML = '<span>⟳</span> Refreshing...';
+    setTimeout(() => {
+      btn.innerHTML = '<span>⟳</span> Refresh Queue';
+      showToast('Equipment moderation queue updated from Sri Lanka Fleet API.', 'success');
+    }, 600);
+  }
+}
+
+
+// Service Requests Moderation Filters
+function setupServiceRequestsFilters() {
+  const searchInput = document.getElementById('service-search-input');
+  const catSelect = document.getElementById('service-cat-select');
+  const statusSelect = document.getElementById('service-status-select');
+  const serviceTabs = document.querySelectorAll('.service-tab-pill');
+  const rows = document.querySelectorAll('#service-requests-table-body tr');
+
+  let activeTab = 'all';
+
+  function applyServiceFilters() {
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const cat = catSelect ? catSelect.value : 'all';
+    const status = statusSelect ? statusSelect.value : 'all';
+
+    let count = 0;
+    rows.forEach(row => {
+      const rowStatus = row.getAttribute('data-status') || '';
+      const rowCat = row.getAttribute('data-cat') || '';
+      const isFlagged = row.getAttribute('data-flagged') === '1';
+      const text = row.textContent.toLowerCase();
+
+      let matchesTab = true;
+      if (activeTab === 'ai') matchesTab = !isFlagged;
+      else if (activeTab === 'flagged') matchesTab = isFlagged;
+      else if (activeTab === 'review') matchesTab = (rowStatus === 'Open');
+
+      const matchesCat = (cat === 'all') || (rowCat === cat);
+      const matchesStatus = (status === 'all') || (rowStatus === status);
+      const matchesQuery = (!query) || text.includes(query);
+
+      if (matchesTab && matchesCat && matchesStatus && matchesQuery) {
+        row.style.display = '';
+        count++;
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    const summary = document.getElementById('service-summary-text');
+    if (summary) {
+      summary.textContent = `Showing 1 - ${count} of 36 customer service requests across Sri Lanka`;
+    }
+  }
+
+  if (searchInput) searchInput.addEventListener('input', applyServiceFilters);
+  if (catSelect) catSelect.addEventListener('change', applyServiceFilters);
+  if (statusSelect) statusSelect.addEventListener('change', applyServiceFilters);
+
+  serviceTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      serviceTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.getAttribute('data-tab') || 'all';
+      applyServiceFilters();
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupServiceRequestsFilters();
+});
+
+// Reassign Category
+function reassignRequest(reqId, currentCat) {
+  const newCat = prompt(`Reassign Category for #${reqId} (Current: ${currentCat}):\nOptions: Plumbing, AC Repair, Electrical, Carpentry, Masonry`, currentCat);
+  if (!newCat || newCat === currentCat) return;
+
+  const row = document.getElementById(`service-row-${reqId}`);
+  if (row) {
+    const badge = row.querySelector('.ai-category-badge');
+    if (badge) {
+      badge.textContent = newCat;
+      showToast(`Request #${reqId} reassigned to "${newCat}". Manual override logged.`, 'success');
+      prependLog(`Admin reassigned request #${reqId}`, `Category changed from ${currentCat} to ${newCat}`);
+    }
+  }
+}
+
+// Delete / Trash Request
+function deleteRequestRow(reqId) {
+  if (!confirm(`Are you sure you want to remove request #${reqId} from active queue?`)) return;
+
+  const row = document.getElementById(`service-row-${reqId}`);
+  if (row) {
+    row.style.transition = 'all 0.3s ease';
+    row.style.opacity = '0';
+    setTimeout(() => row.remove(), 300);
+    showToast(`Request #${reqId} deleted from moderation queue.`, 'error');
+    prependLog(`Admin deleted request #${reqId}`, 'Manual moderation purge');
+  }
+}
+
+// Inspect Request Modal
+function inspectRequestModal(reqId, title, customer, category, confidence, urgency) {
+  const modal = document.getElementById('request-detail-modal');
+  if (!modal) return;
+
+  document.getElementById('modal-req-id').textContent = reqId;
+  document.getElementById('modal-req-title').textContent = title;
+  document.getElementById('modal-req-customer').textContent = customer;
+  document.getElementById('modal-req-category').textContent = category;
+  document.getElementById('modal-req-confidence').textContent = confidence;
+  document.getElementById('modal-req-urgency').textContent = urgency;
+
+  modal.classList.add('active');
+}
+
+// Equipment Rental Moderation Filter Setup
+function setupEquipmentFilters() {
+  const searchInput = document.getElementById('equipment-search-input');
+  const toolSelect = document.getElementById('equipment-tool-select');
+  const districtSelect = document.getElementById('equipment-district-select');
+  const cards = document.querySelectorAll('.equipment-card');
+
+  function applyEquipmentFilters() {
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const tool = toolSelect ? toolSelect.value : 'all';
+    const district = districtSelect ? districtSelect.value : 'all';
+
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute('data-cat') || '';
+      const cardDistrict = card.getAttribute('data-district') || '';
+      const text = card.textContent.toLowerCase();
+
+      const matchesTool = (tool === 'all') || (cardCategory === tool);
+      const matchesDistrict = (district === 'all') || (cardDistrict === district);
+      const matchesQuery = (!query) || text.includes(query);
+
+      if (matchesTool && matchesDistrict && matchesQuery) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  if (searchInput) searchInput.addEventListener('input', applyEquipmentFilters);
+  if (toolSelect) toolSelect.addEventListener('change', applyEquipmentFilters);
+  if (districtSelect) districtSelect.addEventListener('change', applyEquipmentFilters);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupEquipmentFilters();
+});
+
+// Equipment Actions
+function approveEquipmentListing(eqId, title) {
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    showToast(`Equipment "${title}" (#${eqId}) approved for peer rental.`, 'success');
+    const approveBtn = card.querySelector('.btn-eq-approve');
+    if (approveBtn) {
+      approveBtn.textContent = '✓ Approved';
+      approveBtn.style.background = '#F1F5F9';
+      approveBtn.style.color = '#475569';
+      approveBtn.disabled = true;
+    }
+    prependLog(`Admin approved rental equipment #${eqId}`, title);
+  }
+}
+
+function removeEquipmentListing(eqId, title) {
+  if (!confirm(`Are you sure you want to remove equipment #${eqId} (${title}) from catalog?`)) return;
+
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    card.style.transition = 'all 0.35s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'scale(0.96)';
+    setTimeout(() => card.remove(), 350);
+    showToast(`Equipment #${eqId} removed from fleet catalog.`, 'error');
+    prependLog(`Admin removed rental equipment #${eqId}`, `Equipment: ${title}`);
+  }
+}
+
+function dismissEquipmentFlag(eqId, title) {
+  const card = document.getElementById(`eq-card-${eqId}`);
+  if (card) {
+    const alertBox = card.querySelector('.equipment-flag-alert');
+    if (alertBox) alertBox.remove();
+    card.classList.remove('flagged');
+    const actionsRow = card.querySelector('.equipment-actions-row');
+    if (actionsRow) {
+      actionsRow.innerHTML = `
+        <div class="equipment-actions-left">
+          <button type="button" class="btn-eq-approve" onclick="approveEquipmentListing('${eqId}', '${title}')"><span>&check;</span> Approve Listing</button>
+        </div>
+        <button type="button" class="btn-eq-remove-link" onclick="removeEquipmentListing('${eqId}', '${title}')">Remove Listing</button>
+      `;
+    }
+    showToast(`Flag dismissed for #${eqId}. Listing cleared for approval.`, 'success');
+    prependLog(`Admin dismissed flag on equipment #${eqId}`, title);
+  }
+}
+
+function refreshEquipmentQueue() {
+  const btn = document.getElementById('btn-refresh-eq');
+  if (btn) {
+    btn.innerHTML = '<span>⟳</span> Refreshing...';
+    setTimeout(() => {
+      btn.innerHTML = '<span>⟳</span> Refresh Queue';
+      showToast('Equipment moderation queue updated from Sri Lanka Fleet API.', 'success');
+    }, 600);
+  }
+}
+
+
+
