@@ -2830,27 +2830,4 @@ tr.tr-flagged td {
     flex-direction: column;
     gap: 16px;
   }
-  .table-toolbar-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .table-controls-right {
-    flex-direction: column;
-  }
-  .table-search-box {
-    width: 100%;
-  }
-  .equipment-cards-grid {
-    grid-template-columns: 1fr;
-  }
-  .equipment-toolbar-filters {
-    grid-template-columns: 1fr;
-  }
-  .equipment-summary-bar {
-    flex-direction: column;
-    gap: 12px;
-    align-items: flex-start;
-  }
 }
-
-
