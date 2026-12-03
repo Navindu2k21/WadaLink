@@ -870,6 +870,156 @@ function penalizeProvider(jobId) {
   if (modal) modal.classList.remove('active');
 }
 
+// ============================================================================
+// Admin Activity Logs & Audit Trail Filtering & Pagination
+// ============================================================================
+function setupAuditLogsControls() {
+  const table = document.getElementById('audit-trail-table');
+  if (!table) return;
+
+  const searchInput = document.getElementById('audit-search-input');
+  const topbarSearch = document.getElementById('topbar-audit-search');
+  const dateSelect = document.getElementById('audit-date-filter');
+  const adminSelect = document.getElementById('audit-admin-filter');
+  const typePills = document.querySelectorAll('.audit-type-pill');
+  const rows = Array.from(document.querySelectorAll('.audit-log-row'));
+  const emptyState = document.getElementById('audit-empty-state');
+  const showingText = document.getElementById('audit-showing-text');
+  const prevBtn = document.getElementById('audit-prev-btn');
+  const nextBtn = document.getElementById('audit-next-btn');
+  const pageNumBtns = document.querySelectorAll('.audit-page-num[data-page="1"], .audit-page-num[data-page="2"]');
+
+  const pageSize = 7;
+  let activeCategory = 'all';
+  let currentPage = 1;
+
+  function applyAuditFilters(resetPage = true) {
+    if (resetPage) currentPage = 1;
+
+    const query = ((searchInput ? searchInput.value : '') || (topbarSearch ? topbarSearch.value : '')).toLowerCase().trim();
+    const selectedDate = dateSelect ? dateSelect.value : '7d';
+    const selectedAdmin = adminSelect ? adminSelect.value : 'all';
+
+    const matchedRows = rows.filter(row => {
+      const cat = row.getAttribute('data-category') || '';
+      const admin = row.getAttribute('data-admin') || '';
+      const range = row.getAttribute('data-range') || '7d';
+      const text = row.textContent.toLowerCase();
+
+      const matchesCat = activeCategory === 'all' || cat === activeCategory;
+      const matchesAdmin = selectedAdmin === 'all' || admin === selectedAdmin;
+
+      let matchesDate = true;
+      if (selectedDate === 'today') {
+        matchesDate = range === 'today';
+      } else if (selectedDate === '7d') {
+        matchesDate = range === 'today' || range === '7d';
+      }
+
+      const matchesQuery = !query || text.includes(query);
+
+      return matchesCat && matchesAdmin && matchesDate && matchesQuery;
+    });
+
+    const totalMatched = matchedRows.length;
+    const totalPages = Math.max(1, Math.ceil(totalMatched / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = startIdx + pageSize;
+
+    rows.forEach(row => {
+      row.style.display = 'none';
+    });
+
+    matchedRows.slice(startIdx, endIdx).forEach(row => {
+      row.style.display = 'table-row';
+    });
+
+    if (emptyState) {
+      emptyState.style.display = totalMatched === 0 ? 'block' : 'none';
+    }
+
+    if (showingText) {
+      if (totalMatched === 0) {
+        showingText.innerHTML = 'Showing <strong>0</strong> log records';
+      } else {
+        const displayTotal = (activeCategory === 'all' && selectedAdmin === 'all' && selectedDate === '7d' && !query)
+          ? 128
+          : totalMatched;
+        const from = startIdx + 1;
+        const to = Math.min(endIdx, totalMatched);
+        showingText.innerHTML = `Showing <strong>${from}</strong> to <strong>${to}</strong> of <strong>${displayTotal}</strong> log records`;
+      }
+    }
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+    pageNumBtns.forEach(btn => {
+      const p = parseInt(btn.getAttribute('data-page') || '1', 10);
+      btn.classList.toggle('active', p === currentPage);
+      btn.disabled = p > totalPages;
+    });
+  }
+
+  typePills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      typePills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeCategory = pill.getAttribute('data-category') || 'all';
+      applyAuditFilters(true);
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      if (topbarSearch) topbarSearch.value = searchInput.value;
+      applyAuditFilters(true);
+    });
+  }
+
+  if (topbarSearch) {
+    topbarSearch.addEventListener('input', () => {
+      if (searchInput) searchInput.value = topbarSearch.value;
+      applyAuditFilters(true);
+    });
+  }
+
+  if (dateSelect) dateSelect.addEventListener('change', () => applyAuditFilters(true));
+  if (adminSelect) adminSelect.addEventListener('change', () => applyAuditFilters(true));
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        applyAuditFilters(false);
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      currentPage++;
+      applyAuditFilters(false);
+    });
+  }
+
+  pageNumBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = parseInt(btn.getAttribute('data-page') || '1', 10);
+      currentPage = p;
+      applyAuditFilters(false);
+    });
+  });
+
+  applyAuditFilters(true);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupAuditLogsControls();
+});
+
 
 
 
