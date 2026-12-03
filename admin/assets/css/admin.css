@@ -3336,5 +3336,736 @@ tr.tr-flagged td {
   }
 }
 
+/* ==========================================================================
+   Admin Activity Logs & Audit Trail Page
+   ========================================================================== */
+
+.audit-vault-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--primary-blue);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.audit-vault-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.audit-eyebrow-sep {
+  color: var(--border-color);
+  font-weight: 400;
+}
+
+.audit-eyebrow-muted {
+  color: var(--secondary-text);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.audit-header-badges {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.audit-stat-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-stat-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.audit-stat-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.audit-stat-icon.blue {
+  background-color: #EBF3FF;
+  color: var(--primary-blue);
+}
+
+.audit-stat-icon.slate {
+  background-color: #F1F5F9;
+  color: var(--secondary-text);
+}
+
+.audit-stat-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.audit-stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--primary-text);
+}
+
+.audit-stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-text);
+  margin-top: 2px;
+}
+
+/* 4-Column Summary KPI Cards */
+.audit-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.audit-kpi-card {
+  background-color: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-kpi-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-kpi-eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted-text);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.audit-kpi-number-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.audit-kpi-number {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--primary-text);
+  line-height: 1.1;
+}
+
+.audit-kpi-delta.positive {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.audit-kpi-sub {
+  font-size: 12px;
+  color: var(--muted-text);
+}
+
+.audit-kpi-ring {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  --ring-color: var(--primary-blue);
+  background: conic-gradient(var(--ring-color) calc(var(--ring-pct, 70) * 1%), #E2E8F0 0);
+}
+
+.audit-kpi-ring.ring-teal {
+  --ring-color: #0F766E;
+}
+
+.audit-kpi-ring.ring-blue {
+  --ring-color: var(--primary-blue);
+}
+
+.audit-kpi-ring.ring-cyan {
+  --ring-color: #0D9488;
+}
+
+.audit-kpi-ring.ring-danger {
+  --ring-color: var(--danger);
+}
+
+.audit-kpi-ring-inner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--card-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ring-color);
+}
+
+.audit-kpi-ring-inner svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Filter & Controls Card */
+.audit-filter-card {
+  background-color: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-controls-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.audit-search-box {
+  flex: 1;
+  min-width: 240px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.audit-search-box svg {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted-text);
+  pointer-events: none;
+}
+
+.audit-search-box input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px 0 36px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: #F8FAFC;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--primary-text);
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.audit-search-box input:focus {
+  border-color: var(--primary-blue);
+  background-color: #FFFFFF;
+}
+
+.audit-select-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--card-surface);
+}
+
+.audit-select-pill.date-pill {
+  background-color: #F4F8FF;
+  border-color: #D7E4FF;
+  color: var(--primary-blue);
+}
+
+.audit-select-pill svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.audit-select-pill select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.btn-download-audit-csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background-color: #EBF3FF;
+  color: var(--primary-blue);
+  border: 1px solid #C7DCFE;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-download-audit-csv:hover {
+  background-color: var(--primary-blue);
+  color: #FFFFFF;
+  border-color: var(--primary-blue);
+}
+
+.btn-download-audit-csv svg {
+  width: 15px;
+  height: 15px;
+}
+
+.audit-action-types-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+}
+
+.audit-action-types-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--muted-text);
+  text-transform: uppercase;
+}
+
+.audit-type-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.audit-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background-color: #F8FAFC;
+  color: var(--secondary-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.audit-type-pill:hover {
+  background-color: #EEF2F6;
+}
+
+.audit-type-pill.active {
+  background-color: #EBF3FF;
+  color: var(--primary-blue);
+  border-color: #C7DCFE;
+}
+
+.audit-pill-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background-color: rgba(15, 23, 42, 0.06);
+  color: var(--secondary-text);
+}
+
+.audit-type-pill.active .audit-pill-count {
+  background-color: #FFFFFF;
+  color: var(--primary-blue);
+}
+
+/* Audit Trail Table Card */
+.audit-table-card {
+  background-color: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.audit-table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.audit-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.audit-table thead th {
+  background-color: #F8FAFC;
+  padding: 13px 16px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted-text);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.audit-table thead th.text-right,
+.audit-table tbody td.text-right {
+  text-align: right;
+}
+
+.audit-table tbody tr {
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color 0.15s ease;
+}
+
+.audit-table tbody tr:hover {
+  background-color: #FAFBFD;
+}
+
+.audit-table tbody td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  font-size: 13px;
+  color: var(--primary-text);
+}
+
+.audit-log-id-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.audit-hash-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background-color: #F1F5F9;
+  color: var(--muted-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audit-hash-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.audit-log-id-text {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--primary-text);
+}
+
+.audit-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.audit-cell-primary {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--primary-text);
+  white-space: nowrap;
+}
+
+.audit-cell-secondary {
+  font-size: 11.5px;
+  color: var(--muted-text);
+  white-space: nowrap;
+}
+
+.audit-admin-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.audit-admin-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.audit-admin-avatar.blue {
+  background-color: #E0ECFF;
+  color: var(--primary-blue);
+}
+
+.audit-admin-avatar.slate {
+  background-color: #E2E8F0;
+  color: var(--secondary-text);
+}
+
+.audit-admin-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary-text);
+}
+
+.audit-action-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.audit-action-badge svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.audit-action-badge.teal {
+  background-color: #ECFDF5;
+  color: #0F766E;
+}
+
+.audit-action-badge.danger {
+  background-color: #FEF2F2;
+  color: #DC2626;
+}
+
+.audit-action-badge.info {
+  background-color: #EFF6FF;
+  color: var(--primary-blue);
+}
+
+.audit-notes-text {
+  font-size: 12.5px;
+  color: var(--secondary-text);
+  line-height: 1.4;
+  max-width: 280px;
+}
+
+.audit-status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.audit-status-pill.success {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.audit-status-pill.completed {
+  background-color: #E0E7FF;
+  color: #3730A3;
+}
+
+.audit-status-pill.updated {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+.audit-status-pill.warning-red,
+.audit-status-pill.hidden {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+.audit-empty-state {
+  padding: 36px 20px;
+  text-align: center;
+  color: var(--muted-text);
+  font-size: 13px;
+}
+
+.audit-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background-color: var(--card-surface);
+  border-top: 1px solid var(--border-light);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.audit-showing-text {
+  font-size: 12.5px;
+  color: var(--muted-text);
+}
+
+.audit-showing-text strong {
+  color: var(--primary-text);
+}
+
+.audit-pagination {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.audit-page-btn,
+.audit-page-num {
+  height: 30px;
+  min-width: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-surface);
+  color: var(--secondary-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.audit-page-num.active {
+  background-color: #EBF3FF;
+  border-color: #C7DCFE;
+  color: var(--primary-blue);
+}
+
+.audit-page-btn:disabled,
+.audit-page-num:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.audit-page-ellipsis {
+  color: var(--muted-text);
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+/* Bottom Cryptographic Integrity Banner */
+.audit-integrity-banner {
+  background-color: var(--card-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-integrity-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.audit-integrity-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background-color: #ECFDF5;
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.audit-integrity-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.audit-integrity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.audit-integrity-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.audit-integrity-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--muted-text);
+  word-break: break-all;
+}
+
+.audit-integrity-right {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-text);
+}
+
+@media (max-width: 1200px) {
+  .audit-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .audit-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .audit-header-badges {
+    flex-wrap: wrap;
+  }
+}
+
 
 
