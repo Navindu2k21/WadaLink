@@ -70,6 +70,28 @@ if ($action === 'approve_provider' && !empty($id)) {
     }
     fclose($output);
     exit;
+} elseif ($action === 'export_audit_csv') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename=wedalink_audit_trail_' . date('Ymd_His') . '.csv');
+    $output = fopen('php://output', 'w');
+    fputcsv($output, ['Log ID', 'Timestamp (LK)', 'Timezone', 'Admin Name', 'Admin Role', 'Action Performed', 'Category', 'Target Entity', 'Target Details', 'Reason / Operational Notes', 'Status']);
+    foreach (($_SESSION['wedalink_audit_logs'] ?? []) as $log) {
+        fputcsv($output, [
+            $log['log_id'] ?? '',
+            $log['timestamp_main'] ?? '',
+            $log['timestamp_sub'] ?? 'UTC+5:30 Colombo',
+            $log['admin_name'] ?? '',
+            $log['admin_role'] ?? '',
+            $log['action_label'] ?? '',
+            $log['category'] ?? '',
+            $log['target_title'] ?? '',
+            $log['target_sub'] ?? '',
+            $log['notes'] ?? '',
+            $log['status'] ?? '',
+        ]);
+    }
+    fclose($output);
+    exit;
 } elseif ($action === 'reject_provider' && !empty($id)) {
     $providerId = (int)$id;
     $reason = $_GET['reason'] ?? 'Incomplete documentation';
